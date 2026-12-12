@@ -1,2 +1,0 @@
-# Chemi-village
-my village

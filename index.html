@@ -1,0 +1,321 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>pH Quest ภารกิจกรดเบส</title>
+<meta name="claude:search" content="เกมเว็บสอนเคมีเรื่องกรด เบส ภาษาไทย มีบทเรียน สูตรคำนวณ ด่านภารกิจ 8 ด่าน ห้องไทเทรตจำลอง และโหมดสอบสุ่มโจทย์ pH pOH บัฟเฟอร์ เกลือ Ka Kb">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=Mitr:wght@500;600&display=swap">
+<style>
+/* layout: indicator-paper pH strip as identity; single column, zone cards in a grid */
+:root{--bg:#eef3f4;--card:#fff;--fg:#14252e;--muted:#536a75;--line:#cfdde0;--accent:#1f5f8b;--on:#fff;--good:#1c7a4a;--bad:#b83a3a;--soft:#e2edf0;
+--disp:'Mitr','IBM Plex Sans Thai',sans-serif;--body:'IBM Plex Sans Thai',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a21;--card:#16262f;--fg:#e6f0f3;--muted:#9bb2bd;--line:#2b414d;--accent:#7cc0ea;--on:#0b1a24;--good:#69d39b;--bad:#ff8f8f;--soft:#1d323d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a21;--card:#16262f;--fg:#e6f0f3;--muted:#9bb2bd;--line:#2b414d;--accent:#7cc0ea;--on:#0b1a24;--good:#69d39b;--bad:#ff8f8f;--soft:#1d323d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.75 var(--body)}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--disp);line-height:1.35;text-wrap:balance;margin:0}
+h1{font-size:2.1rem}h2{font-size:1.4rem}h3{font-size:1.1rem}
+p{margin:0}ul{margin:0;padding-left:1.3em}
+.strip{display:grid;grid-template-columns:repeat(15,1fr);margin:10px 0 16px}
+.strip i{font-style:normal;font-size:.72rem;text-align:center;color:#fff;text-shadow:0 0 3px #000;padding:3px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+button{font:500 .95rem var(--body);border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:default}
+button.pri,nav button[aria-current="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.zones{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.zone{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;border-top:8px solid var(--c);padding:14px}
+.muted{color:var(--muted);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.f{background:var(--soft);border-radius:8px;padding:8px 12px;overflow-x:auto;white-space:nowrap;font-weight:700}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.35;margin:0 4px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+details summary{cursor:pointer;font-family:var(--disp)}details[open] summary{margin-bottom:10px}
+details>*:not(summary){margin-bottom:8px}
+input[type=text]{font:1.05rem var(--body);padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:min(220px,100%)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.opts{display:grid;gap:8px}.opts button{text-align:left}
+.opts button.ok{border:2px solid var(--good)}.opts button.no{border:2px solid var(--bad)}
+.good{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.hint{border-left:3px solid var(--accent);padding-left:10px}
+.stage{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bad)}
+canvas{width:100%;height:auto;display:block}
+.mols{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;font-size:.7rem;text-align:center}
+.mols span{border:2px solid var(--line);border-radius:20px;padding:4px 0}
+.mols span.ion{background:#f0a23a;border-color:#f0a23a;color:#14252e;font-weight:700}
+@media(max-width:480px){.mols{grid-template-columns:repeat(5,1fr)}}
+@media(prefers-reduced-motion:no-preference){.liq{transition:fill .6s}}
+</style>
+
+<div class="wrap">
+<header><h1>pH Quest</h1>
+<p class="muted">โรงงานปริศนาทำให้เมืองเสียสมดุลกรด–เบส คุณคือนักปรุงสารฝึกหัดที่ต้องกู้เมืองคืนทีละเขต</p>
+<div class="strip" id="strip" aria-label="แถบสี pH 0 ถึง 14"></div></header>
+<nav id="nav"></nav>
+<main id="main" class="stack"></main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), main=$('#main');
+const COL=['#c91f2e','#dc3027','#ea4b24','#f26f21','#f7931d','#f6b91c','#d9c71f','#4fa83d','#239a78','#168c9c','#1c74ae','#2c57a8','#43419a','#56308a','#4a2170'];
+const color=p=>COL[Math.max(0,Math.min(14,Math.round(p)))];
+$('#strip').innerHTML=COL.map((c,i)=>`<i style="background:${c}">${i}</i>`).join('');
+const rnd=a=>a[Math.floor(Math.random()*a.length)], shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sci=x=>{let e=Math.floor(Math.log10(x)+1e-9),m=+(x/10**e).toPrecision(3);return m===1?`10<sup>${e}</sup>`:`${m}×10<sup>${e}</sup>`};
+const LOG='กำหนด log 2 = 0.30, log 3 = 0.48, log 5 = 0.70';
+const lg={1:0,2:.30,3:.48,4:.60,5:.70};
+const H='H<sub>3</sub>O<sup>+</sup>',OH='OH<sup>−</sup>';
+
+/* ---------- question generators ---------- */
+const num=(q,ans,hints,o={})=>({q,ans,hints,...o});
+const mc=(q,right,wrong,why,hint)=>({q,opts:shuffle([right,...wrong]),right,hints:[hint||'ทบทวนนิยามในบทเรียน',null,why]});
+const pool=(list,n)=>shuffle(list).slice(0,n);
+
+const theory=()=>[
+ mc('NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + OH<sup>−</sup> ตามบรอนสเตด–ลาวรี สารใดเป็นกรด (ไปข้างหน้า)','H<sub>2</sub>O',['NH<sub>3</sub>','NH<sub>4</sub><sup>+</sup>','OH<sup>−</sup>'],'H<sub>2</sub>O ให้ H<sup>+</sup> แก่ NH<sub>3</sub> จึงเป็นกรด','กรดคือตัวให้โปรตอน'),
+ mc('คู่เบสของ H<sub>2</sub>PO<sub>4</sub><sup>−</sup> คือข้อใด','HPO<sub>4</sub><sup>2−</sup>',['H<sub>3</sub>PO<sub>4</sub>','PO<sub>4</sub><sup>3−</sup>','OH<sup>−</sup>'],'คู่เบสได้จากการเสีย H<sup>+</sup> ไป 1 ตัว','กรดเสีย H⁺ หนึ่งตัวจะได้คู่เบส'),
+ mc('คู่กรดของ HCO<sub>3</sub><sup>−</sup> คือข้อใด','H<sub>2</sub>CO<sub>3</sub>',['CO<sub>3</sub><sup>2−</sup>','CO<sub>2</sub><sup>2−</sup>','H<sub>3</sub>O<sup>+</sup>'],'คู่กรดได้จากการรับ H<sup>+</sup> 1 ตัว','เบสรับ H⁺ หนึ่งตัวจะได้คู่กรด'),
+ mc('BF<sub>3</sub> + NH<sub>3</sub> → F<sub>3</sub>B–NH<sub>3</sub> ข้อใดถูก','BF<sub>3</sub> เป็นกรดลิวอิส เพราะรับคู่อิเล็กตรอน',['BF<sub>3</sub> เป็นเบสลิวอิส','NH<sub>3</sub> เป็นกรดอาร์เรเนียส','BF<sub>3</sub> เป็นกรดบรอนสเตด เพราะให้โปรตอน'],'N ใน NH<sub>3</sub> ให้คู่อิเล็กตรอนแก่ B','ปฏิกิริยานี้ไม่มีการย้ายโปรตอน'),
+ mc('ตามอาร์เรเนียส ข้อใดเป็นเบส','KOH',['HNO<sub>3</sub>','NaCl','CH<sub>3</sub>COOH'],'KOH แตกตัวในน้ำให้ OH<sup>−</sup>'),
+ mc('สารใดเป็นได้ทั้งกรดและเบส (แอมโฟเทอริก)','HCO<sub>3</sub><sup>−</sup>',['CO<sub>3</sub><sup>2−</sup>','HCl','Na<sup>+</sup>'],'HCO<sub>3</sub><sup>−</sup> ให้ H<sup>+</sup> ได้ CO<sub>3</sub><sup>2−</sup> และรับ H<sup>+</sup> ได้ H<sub>2</sub>CO<sub>3</sub>','ต้องทั้งให้และรับโปรตอนได้'),
+ mc('ปฏิกิริยาสะเทินระหว่างกรดกับเบสเป็นปฏิกิริยาแบบใด','คายความร้อน ได้เกลือกับน้ำ',['ดูดความร้อน ได้เกลือกับน้ำ','คายความร้อน ได้แก๊สไฮโดรเจน','ไม่มีการเปลี่ยนพลังงาน'],'H<sup>+</sup> รวมกับ OH<sup>−</sup> เป็นน้ำและคายความร้อน'),
+];
+function phQ(t){
+ const a=rnd([1,2,3,5]),n=rnd([2,3,4,5]),p=+(n-lg[a]).toFixed(2),c=sci(a*10**-n);
+ t=t??rnd([0,1,2,3]);
+ if(t===0)return num(`น้ำในลำธารมี [${H}] = ${c} M จงหา pH<br><span class="muted">${LOG}</span>`,p,['ใช้ pH = −log[H₃O⁺]',`pH = −log(${c}) = ${n} − log ${a}`,`pH = ${p.toFixed(2)}`],{ph:p});
+ if(t===1)return num(`น้ำมี [${OH}] = ${c} M จงหา pH ที่ 25°C<br><span class="muted">${LOG}</span>`,14-p,['หา pOH ก่อน แล้วใช้ pH + pOH = 14',`pOH = ${n} − log ${a} = ${p.toFixed(2)}`,`pH = 14 − ${p.toFixed(2)} = ${(14-p).toFixed(2)}`],{ph:14-p});
+ const k=rnd([2,3,4,5,9,10,11,12]);
+ if(t===2)return num(`สารละลายมี pH = ${k} จงหา [${OH}] (M)<br><span class="muted">ตอบแบบ 1e-3 หรือ 1×10^-3 ได้</span>`,10**(k-14),['หา pOH = 14 − pH แล้วยกกำลังกลับ',`pOH = ${14-k} ดังนั้น [OH⁻] = 10^-pOH`,`[${OH}] = ${sci(10**(k-14))} M`],{rel:1,ph:k});
+ return num(`น้ำมี [${H}] = ${c} M จงหา [${OH}] (M) ที่ 25°C`,1e-14/(a*10**-n),['ใช้ Kw = [H₃O⁺][OH⁻] = 1.0×10⁻¹⁴',`[OH⁻] = 1.0×10⁻¹⁴ / ${c}`,`[${OH}] = ${sci(1e-14/(a*10**-n))} M`],{rel:1,ph:p});
+}
+function strongQ(t){
+ t=t??rnd([0,1,2]);
+ if(t===2){const v=rnd([50,100,200]),ex=rnd([.01,.001]),mb=.1,ma=+(mb+2*ex).toFixed(4),p=-Math.log10(ex);
+  return num(`ผสม HCl ${ma} M ${v} mL กับ NaOH ${mb} M ${v} mL จงหา pH ของสารผสม`,p,['หาโมล H⁺ และ OH⁻ แล้วหักล้างกัน จากนั้นหารด้วยปริมาตรรวม',`[H₃O⁺] = (${ma}×${v} − ${mb}×${v}) / ${2*v}`,`[${H}] = ${ex} M ดังนั้น pH = ${p.toFixed(2)}`],{ph:p});}
+ const [s,k,base]=rnd([['HCl',1,0],['HNO<sub>3</sub>',1,0],['NaOH',1,1],['KOH',1,1],['Ba(OH)<sub>2</sub>',2,1],['Ca(OH)<sub>2</sub>',2,1]]);
+ const a=rnd([1,2,5]),n=rnd([2,3]),ion=a*10**-n,M=+(ion/k).toPrecision(3),pi=n-lg[a],p=base?14-pi:pi,I=base?OH:H;
+ if(t===0)return num(`ถังน้ำเสียมี ${s} ${M} M จงหา [${I}] (M)`,ion,['กรดแก่และเบสแก่แตกตัวสมบูรณ์ คูณจำนวนไอออนที่แตกตัว',`[ไอออน] = ${M} × ${k}`,`[${I}] = ${ion} M`],{rel:1,ph:p});
+ return num(`ถังน้ำเสียมี ${s} ${M} M จงหา pH<br><span class="muted">${LOG}</span>`,p,['หาความเข้มข้นไอออนก่อน (อย่าลืมคูณจำนวน H⁺ หรือ OH⁻)',`[${I}] = ${M} × ${k} = ${ion} M`,`${base?'pOH':'pH'} = ${pi.toFixed(2)}${base?` ดังนั้น pH = ${p.toFixed(2)}`:''}`],{ph:p});
+}
+function weakQ(t){
+ const base=rnd([0,1]),C=rnd([.1,.2,.5,1]),a=rnd([1,2,3]),n=rnd([3,4]),x=a*10**-n;
+ const K=x*x/C,Kn=base?'K<sub>b</sub>':'K<sub>a</sub>',nm=base?'เบสอ่อน B':'กรดอ่อน HA',I=base?OH:H,p=base?14-(n-lg[a]):n-lg[a];
+ t=t??rnd([0,1,2]);
+ if(t===0)return num(`${nm} เข้มข้น ${C} M มี ${Kn} = ${sci(K)} จงหา [${I}] (M)`,x,['แตกตัวน้อย ใช้ [ไอออน] ≈ √(K × C)',`√(${sci(K)} × ${C})`,`[${I}] = ${sci(x)} M`],{rel:1,ph:p});
+ if(t===1)return num(`ดินมีสารละลาย${nm} ${C} M, ${Kn} = ${sci(K)} จงหา pH<br><span class="muted">${LOG}</span>`,p,['หา [ไอออน] ≈ √(K × C) ก่อน',`[${I}] = √(${sci(K)} × ${C}) = ${sci(x)} M`,`pH = ${p.toFixed(2)}`],{ph:p});
+ return num(`${nm} ${C} M แตกตัวได้ [${I}] = ${sci(x)} M จงหาร้อยละการแตกตัว (%)`,x/C*100,['%α = ความเข้มข้นที่แตกตัว ÷ ความเข้มข้นเริ่มต้น × 100',`${sci(x)} ÷ ${C} × 100`,`%α = ${+(x/C*100).toPrecision(3)}%`],{rel:1,ph:p});
+}
+const saltQ=()=>{
+ const g={'เป็นกลาง':['NaCl','KNO<sub>3</sub>','KCl','NaNO<sub>3</sub>'],'เป็นกรด':['NH<sub>4</sub>Cl','NH<sub>4</sub>NO<sub>3</sub>','(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub>'],'เป็นเบส':['CH<sub>3</sub>COONa','Na<sub>2</sub>CO<sub>3</sub>','KCN','NaF']};
+ const why={'เป็นกลาง':'เกลือของกรดแก่กับเบสแก่ ไอออนไม่เกิดไฮโดรลิซิส','เป็นกรด':'เกลือของกรดแก่กับเบสอ่อน แคตไอออนให้ H⁺ แก่น้ำ','เป็นเบส':'เกลือของกรดอ่อนกับเบสแก่ แอนไอออนรับ H⁺ จากน้ำ'};
+ const list=Object.entries(g).flatMap(([k,v])=>v.map(s=>mc(`ละลาย ${s} ในน้ำ สารละลายมีสมบัติอย่างไร`,k,Object.keys(g).filter(x=>x!==k),why[k],'แยกดูว่าเกลือมาจากกรดและเบสตัวใด แก่หรืออ่อน')));
+ const ww=[['1.8×10<sup>−5</sup>','1.8×10<sup>−5</sup>','เป็นกลาง'],['6.8×10<sup>−4</sup>','1.8×10<sup>−5</sup>','เป็นกรด'],['4.9×10<sup>−10</sup>','1.8×10<sup>−5</sup>','เป็นเบส']].map(([a,b,r])=>mc(`เกลือจากกรดอ่อน (K<sub>a</sub> = ${a}) กับเบสอ่อน (K<sub>b</sub> = ${b}) สารละลายเป็นอย่างไร`,r,['เป็นกลาง','เป็นกรด','เป็นเบส'].filter(x=>x!==r),'เทียบ Ka กับ Kb ค่าใดมากกว่า สมบัตินั้นเด่น เท่ากันจะเป็นกลางโดยประมาณ','เปรียบเทียบ Ka กับ Kb'));
+ return [...pool(list,4),rnd(ww)];
+};
+function bufQ(t){
+ t=t??rnd([0,1,2]);
+ const r=rnd([[10,1],[2,.30],[5,.70],[1,0],[.5,-.30],[.1,-1]]),acid=.1,other=+(acid*r[0]).toFixed(3);
+ if(t===0){const p=4.74+r[1];return num(`บัฟเฟอร์มี CH<sub>3</sub>COOH ${acid} M และ CH<sub>3</sub>COONa ${other} M (pK<sub>a</sub> = 4.74) จงหา pH<br><span class="muted">${LOG}</span>`,p,['ใช้สมการเฮนเดอร์สัน–ฮัสเซลบาล์ก',`pH = 4.74 + log(${other}/${acid})`,`pH = ${p.toFixed(2)}`],{ph:p});}
+ if(t===1){const pOH=4.74+r[1];return num(`บัฟเฟอร์มี NH<sub>3</sub> ${acid} M และ NH<sub>4</sub>Cl ${other} M (pK<sub>b</sub> = 4.74) จงหา pH<br><span class="muted">${LOG}</span>`,14-pOH,['บัฟเฟอร์เบสหา pOH ก่อน',`pOH = 4.74 + log(${other}/${acid}) = ${pOH.toFixed(2)}`,`pH = 14 − ${pOH.toFixed(2)} = ${(14-pOH).toFixed(2)}`],{ph:14-pOH});}
+ const [a,b,x,rr,l]=rnd([[.3,.1,.1,1,0],[.2,.1,.05,1,0],[.4,.5,.1,2,.30],[.6,.4,.1,1,0]]),p=4.74+l;
+ return num(`กรดเบสบุก! บัฟเฟอร์ 1 L มี CH<sub>3</sub>COOH ${a} mol และ CH<sub>3</sub>COO<sup>−</sup> ${b} mol เติม NaOH ${x} mol จงหา pH ใหม่ (pK<sub>a</sub> = 4.74)<br><span class="muted">${LOG}</span>`,p,['OH⁻ ทำปฏิกิริยากับกรดอ่อน กรดลดลง เบสคอนจูเกตเพิ่มขึ้นเท่ากัน',`กรดเหลือ ${+(a-x).toFixed(2)} mol, เบส ${+(b+x).toFixed(2)} mol, อัตราส่วน = ${rr}`,`pH = 4.74 + log ${rr} = ${p.toFixed(2)}`],{ph:p});
+}
+function titQ(){
+ const [acid,base,k]=rnd([['HCl','NaOH',1],['H<sub>2</sub>SO<sub>4</sub>','NaOH',2],['HNO<sub>3</sub>','KOH',1],['HCl','Ba(OH)<sub>2</sub>',.5]]);
+ const Va=rnd([10,20,25]),Mb=rnd([.1,.2]),Vb=rnd([12,15,18,24,30]),M=Mb*Vb/(k*Va);
+ return num(`ไทเทรต ${acid} ${Va} mL ด้วย ${base} ${Mb} M ใช้ไป ${Vb} mL ถึงจุดสมมูล จงหาความเข้มข้นกรด (M)`,M,['ดูอัตราส่วนโมลจากสมการดุลก่อน',`โมลกรด : โมลเบส = ${k===2?'1 : 2':k===.5?'2 : 1':'1 : 1'}`,`M กรด = ${+M.toPrecision(3)} M`],{rel:1});
+}
+
+const ZONES=[
+ {id:'theory',n:'หอสมุดนักปราชญ์',t:'ทฤษฎีกรด–เบส',d:'แยกให้ออกว่าใครเป็นกรด ใครเป็นเบส',ph:2,make:()=>pool(theory(),5)},
+ {id:'ph',n:'ลำธารเปลี่ยนสี',t:'pH, pOH, Kw',d:'วัดค่า pH ของน้ำเพื่อช่วยปลา',ph:4,make:()=>[0,1,2,3,rnd([0,1])].map(phQ)},
+ {id:'strong',n:'โรงงานสารแรง',t:'กรดแก่ เบสแก่',d:'สะเทินน้ำเสียในถังให้ปลอดภัย',ph:1,make:()=>[0,1,1,2,1].map(strongQ)},
+ {id:'weak',n:'สวนผลไม้',t:'กรดอ่อน เบสอ่อน %α',d:'ปรับดินให้ต้นไม้กลับมาออกผล',ph:5,make:()=>[0,1,0,1,2].map(weakQ)},
+ {id:'salt',n:'ตลาดเกลือ',t:'สมบัติของเกลือ',d:'ตรวจเกลือปริศนาก่อนขาย',ph:10,make:saltQ},
+ {id:'buf',n:'โรงพยาบาล',t:'สารละลายบัฟเฟอร์',d:'รักษา pH เลือดของคนไข้ให้คงที่',ph:8,make:()=>[0,1,2,0,2].map(bufQ)},
+ {id:'tit',n:'หอคอยบิวเรต',t:'การไทเทรต',d:'หยดสารให้หยุดตรงจุดยุติ แล้วคำนวณ',ph:12,lab:true},
+ {id:'boss',n:'ปราสาทราชากรด',t:'บอส: รวมทุกเรื่อง',d:'ข้อละ 90 วินาที ตอบถูกเพื่อลดพลังบอส',ph:0,time:90,make:()=>shuffle([phQ(),strongQ(1),weakQ(1),weakQ(2),bufQ(),titQ(),rnd(saltQ()),rnd(theory())])},
+];
+let stars={};try{stars=JSON.parse(localStorage.getItem('phq'))||{}}catch(e){}
+const save=(id,s)=>{stars[id]=Math.max(s,stars[id]||0);try{localStorage.setItem('phq',JSON.stringify(stars))}catch(e){}};
+const starTxt=s=>'★'.repeat(s)+'☆'.repeat(3-s);
+
+/* ---------- beaker ---------- */
+const beaker=(ph)=>`<svg width="90" height="110" viewBox="0 0 90 110" role="img" aria-label="บีกเกอร์"><path class="liq" d="M16 45H74V96Q74 102 68 102H22Q16 102 16 96Z" fill="${ph==null?'#8fb6c4':color(ph)}"/><path d="M10 6Q16 8 16 16V96Q16 102 22 102H68Q74 102 74 96V6H80M16 30H28M16 60H28M16 75H24" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
+
+/* ---------- quiz runner ---------- */
+let timer=null;
+function parse(s){
+ const sup={'⁰':0,'¹':1,'²':2,'³':3,'⁴':4,'⁵':5,'⁶':6,'⁷':7,'⁸':8,'⁹':9};
+ s=s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,c=>sup[c]).replace(/[−⁻–]/g,'-').replace(/[\s,%]/g,'');
+ s=s.replace(/^10\^?(-\d+)$/,'1e$1').replace(/[x×*]10\^?/i,'e');
+ return s===''?NaN:Number(s);
+}
+function run(title,qs,o){
+ let i=0,score=0,hinted=false,log=[];
+ const show=()=>{
+  clearInterval(timer);
+  if(i>=qs.length)return o.done(score,qs.length,hinted,log);
+  const q=qs[i];let h=0,answered=false;
+  main.innerHTML=`<div class="card stack">
+  <div class="row" style="justify-content:space-between"><h2>${title}</h2><span class="muted">ข้อ ${i+1}/${qs.length} · ถูก ${score}</span></div>
+  ${o.boss?`<div><span class="muted">พลังราชากรด</span><div class="bar"><i style="width:${100-score/qs.length*100}%"></i></div></div>`:''}
+  ${o.time?'<div class="muted" id="clock"></div>':''}
+  <div class="stage"><div id="bk">${beaker(null)}</div><p style="flex:1;min-width:220px">${q.q}</p></div>
+  ${q.opts?`<div class="opts">${q.opts.map((t,k)=>`<button data-k="${k}">${t}</button>`).join('')}</div>`:`<form class="row" id="fm"><input type="text" id="ans" inputmode="text" autocomplete="off" aria-label="คำตอบ" placeholder="พิมพ์คำตอบ"><button class="pri">ตรวจคำตอบ</button></form>`}
+  <div id="fb" aria-live="polite"></div><div id="hints" class="stack"></div>
+  <div class="row">${o.noHint?'':'<button id="hb">ขอคำใบ้</button>'}<button id="nx" class="pri" hidden>ข้อต่อไป</button><button id="quit">ออกจากด่าน</button></div></div>`;
+  const finish=(ok,msg)=>{
+   answered=true;clearInterval(timer);if(ok)score++;log.push([q.topic,ok]);
+   $('#fb').innerHTML=msg||`<span class="${ok?'good':'bad'}">${ok?'ถูกต้อง น้ำเริ่มใสขึ้นแล้ว':'ยังไม่ถูก'}</span>`;
+   if(q.ph!=null)$('#bk').innerHTML=beaker(q.ph);
+   if(!o.noHint)$('#hints').innerHTML=`<div class="hint"><b>วิธีคิด</b><br>${q.hints.filter(Boolean).join('<br>')}</div>`;
+   main.querySelectorAll('[data-k],#fm button,#ans').forEach(e=>e.disabled=true);
+   if($('#hb'))$('#hb').hidden=true;
+   $('#nx').hidden=false;$('#nx').focus();
+  };
+  main.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+   const ok=q.opts[b.dataset.k]===q.right;
+   main.querySelectorAll('[data-k]').forEach(x=>{if(q.opts[x.dataset.k]===q.right&&!o.noHint)x.className='ok'});
+   if(!o.noHint)b.className=ok?'ok':'no';finish(ok,o.noHint?'<span class="muted">บันทึกคำตอบแล้ว</span>':'');
+  });
+  if($('#fm'))$('#fm').onsubmit=e=>{
+   e.preventDefault();if(answered)return;const v=parse($('#ans').value);
+   if(!isFinite(v)){$('#fb').innerHTML='<span class="bad">กรอกเป็นตัวเลข เช่น 2.70 หรือ 1.3e-3</span>';return}
+   const ok=q.rel?Math.abs(v-q.ans)<=Math.abs(q.ans)*.03:Math.abs(v-q.ans)<=.03;
+   finish(ok,o.noHint?'<span class="muted">บันทึกคำตอบแล้ว</span>':'');
+  };
+  if($('#hb'))$('#hb').onclick=()=>{
+   const list=q.hints.filter(Boolean);if(h<list.length){hinted=true;$('#hints').innerHTML+=`<div class="hint">${list[h++]}</div>`}
+   if(h>=list.length)$('#hb').disabled=true;
+  };
+  $('#nx').onclick=()=>{i++;show()};$('#quit').onclick=()=>go(o.back||'map');
+  if(o.time){let t=o.time;const c=()=>$('#clock').textContent=`เหลือเวลา ${t} วินาที`;c();timer=setInterval(()=>{t--;c();if(t<=0)finish(false,'<span class="bad">หมดเวลา</span>')},1000)}
+ };
+ show();
+}
+function zoneDone(z,score,total,hinted){
+ const pass=score/total>=.6,s=pass?1+(score/total>=.8)+(!hinted&&score/total>=.8):0;
+ if(s)save(z.id,s);
+ main.innerHTML=`<div class="card stack"><h2>${pass?`กู้${z.n}สำเร็จ`:'เขตนี้ยังไม่ฟื้น'}</h2><p>ตอบถูก ${score} จาก ${total} ข้อ</p><p style="font-size:1.8rem">${starTxt(s)}</p>
+ <p class="muted">ดาวที่ 1 ถูก 60% ขึ้นไป · ดาวที่ 2 ถูก 80% ขึ้นไป · ดาวที่ 3 ถูก 80% และไม่ใช้คำใบ้</p>
+ <div class="row"><button class="pri" id="again">เล่นอีกครั้ง (โจทย์ใหม่)</button><button id="back">กลับแผนที่</button></div></div>`;
+ $('#again').onclick=()=>play(z);$('#back').onclick=()=>go('map');
+}
+function play(z){
+ scrollTo(0,0);
+ if(z.lab)return titLab(z);
+ run(z.n,z.make(),{boss:z.id==='boss',time:z.time,done:(s,t,h)=>zoneDone(z,s,t,h)});
+}
+
+/* ---------- titration lab ---------- */
+function solveH(Ca,Cna,Ka){let lo=-15,hi=1;for(let i=0;i<60;i++){const m=(lo+hi)/2,h=10**m;(h+Cna-1e-14/h-Ca*Ka/(Ka+h)>0)?hi=m:lo=m}return -(lo+hi)/2}
+function titLab(z){
+ const rounds=[{a:'HCl',k:1,Ka:1e7},{a:'CH<sub>3</sub>COOH',k:1,Ka:1.8e-5},{a:'H<sub>2</sub>SO<sub>4</sub>',k:2,Ka:1e7}];
+ let r=0,score=0;
+ const round=()=>{
+  const R=rounds[r],Va=20,Mb=.1,Veq=rnd([16,18,20,22,24])+rnd([0,.2,.4,.6]),Ma=Mb*Veq/(R.k*Va);
+  let V=0,pts=[],hold=null;
+  const ph=v=>solveH(R.k*Ma*Va/(Va+v),Mb*v/(Va+v),R.Ka);
+  main.innerHTML=`<div class="card stack"><div class="row" style="justify-content:space-between"><h2>หอคอยบิวเรต</h2><span class="muted">รอบ ${r+1}/3</span></div>
+  <p>ในขวดมี ${R.a} 20.00 mL ไม่ทราบความเข้มข้น มีฟีนอล์ฟทาลีน 2 หยด เติม NaOH 0.100 M จนสารละลาย<b>เริ่มเป็นสีชมพู</b> แล้วหยุด หยดเกินมากจะเสียคะแนน</p>
+  <div class="stage"><div id="fl"></div><div><div style="font:600 1.8rem var(--disp);font-variant-numeric:tabular-nums" id="vol"></div><div class="muted" id="phv"></div></div></div>
+  <div class="row"><button data-d="2">+2 mL</button><button data-d="0.5">+0.5 mL</button><button data-d="0.05">+1 หยด (0.05)</button><button id="run">กดค้างเพื่อหยดต่อเนื่อง</button><button class="pri" id="stop">หยุด ถึงจุดยุติแล้ว</button></div>
+  <canvas id="cv" width="640" height="300" aria-label="กราฟการไทเทรต"></canvas><div id="res" class="stack"></div><div class="row"><button id="quit">ออกจากด่าน</button></div></div>`;
+  const draw=()=>{
+   const p=ph(V),pink=p>=8.2;
+   $('#fl').innerHTML=`<svg width="100" height="120" viewBox="0 0 100 120"><path d="M32 62H68L88 104Q92 114 80 114H20Q8 114 12 104Z" fill="${pink?(p>10?'#d6287e':'#f08cbc'):'#8fb6c4'}" opacity="${pink?1:.35}"/><path d="M38 6H62M42 6V44L12 104Q8 114 20 114H80Q92 114 88 104L58 44V6" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
+   $('#vol').textContent=V.toFixed(2)+' mL';$('#phv').textContent='pH มิเตอร์: '+p.toFixed(2);
+   const c=$('#cv').getContext('2d'),cs=getComputedStyle(document.body),X=v=>45+v/40*575,Y=q=>265-q/14*250;
+   c.clearRect(0,0,640,300);c.font='14px sans-serif';c.strokeStyle=cs.getPropertyValue('--line');c.fillStyle=cs.color;c.lineWidth=1;
+   for(let q=0;q<=14;q+=2){c.beginPath();c.moveTo(45,Y(q));c.lineTo(620,Y(q));c.stroke();c.fillText(q,22,Y(q)+4)}
+   for(let v=0;v<=40;v+=10)c.fillText(v,X(v)-8,283);
+   c.fillText('pH',4,14);c.fillText('ปริมาตร NaOH (mL)',270,298);
+   c.strokeStyle=cs.getPropertyValue('--accent');c.lineWidth=3;c.beginPath();pts.forEach(([v,q],i)=>i?c.lineTo(X(v),Y(q)):c.moveTo(X(v),Y(q)));c.stroke();
+  };
+  const add=d=>{const n=Math.min(40,Math.round((V+d)*100)/100);for(let v=V+.05;v<n;v+=.05)pts.push([v,ph(v)]);V=n;pts.push([V,ph(V)]);draw()};
+  pts.push([0,ph(0)]);draw();
+  main.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>add(+b.dataset.d));
+  const rb=$('#run'),up=()=>clearInterval(hold);
+  const down=()=>{up();hold=timer=setInterval(()=>add(.1),60)};
+  rb.onpointerdown=down;rb.onpointerup=rb.onpointerleave=rb.onpointercancel=up;rb.style.touchAction='none';
+  rb.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)down()};rb.onkeyup=rb.onblur=up;
+  $('#quit').onclick=()=>go('map');
+  $('#stop').onclick=()=>{
+   up();if(ph(V)<8.2){$('#res').innerHTML='<p class="bad">ยังไม่เปลี่ยนสี เติมเบสต่ออีกนิด</p>';return}
+   main.querySelectorAll('[data-d],#run,#stop').forEach(e=>e.disabled=true);
+   const over=V-Veq,pt=over<=.12?1:over<=.5?.5:0,ans=Mb*V/(R.k*Va);score+=pt;
+   $('#res').innerHTML=`<p class="${pt?'good':'bad'}">${pt===1?'แม่นมาก':pt?'เกินเล็กน้อย':'หยดเกินไปมาก'} (จุดสมมูลจริง ${Veq.toFixed(2)} mL, pH ${ph(Veq).toFixed(2)})</p>
+   <form class="row" id="fm"><label for="ans">จากปริมาตร ${V.toFixed(2)} mL ของคุณ ความเข้มข้น ${R.a} กี่ M</label><input type="text" id="ans" autocomplete="off"><button class="pri">ตรวจคำตอบ</button></form><div id="fb"></div>`;
+   $('#fm').onsubmit=e=>{e.preventDefault();const v=parse($('#ans').value);if(!isFinite(v)){$('#fb').textContent='กรอกเป็นตัวเลข';return}
+    const ok=Math.abs(v-ans)<=ans*.01;if(ok)score++;
+    main.querySelectorAll('#fm input,#fm button').forEach(x=>x.disabled=true);
+    $('#fb').innerHTML=`<p class="${ok?'good':'bad'}">${ok?'ถูกต้อง':'ยังไม่ถูก'}</p><p class="hint">${R.k===2?'H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O ใช้ 2 × M กรด × V กรด = M เบส × V เบส':'อัตราส่วน 1 : 1 ใช้ M₁V₁ = M₂V₂'}<br>M กรด = 0.100 × ${V.toFixed(2)} ÷ (${R.k} × 20.00) = ${ans.toFixed(4)} M</p><button class="pri" id="nx">${r<2?'รอบต่อไป':'ดูผล'}</button>`;
+    $('#nx').onclick=()=>{r++;r<3?round():zoneDone(z,score,6,false)};
+   };
+  };
+ };
+ round();
+}
+
+/* ---------- pages ---------- */
+function mapPage(){
+ const total=ZONES.reduce((s,z)=>s+(stars[z.id]||0),0);
+ main.innerHTML=`<div class="row" style="justify-content:space-between"><h2>แผนที่เมือง</h2><span>ดาวรวม ${total}/24</span></div>
+ <p class="muted">สีขอบบนคือค่า pH ของเขต เมื่อกู้สำเร็จจะกลับเป็นสีเขียว (เป็นกลาง) เลือกเล่นเขตไหนก่อนก็ได้</p>
+ <div class="zones">${ZONES.map((z,i)=>`<button class="card zone" data-z="${i}" style="--c:${color(stars[z.id]?7:z.ph)}"><h3>${i+1}. ${z.n}</h3><b>${z.t}</b><span class="muted">${z.d}</span><span>${starTxt(stars[z.id]||0)}</span></button>`).join('')}</div>`;
+ main.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>play(ZONES[b.dataset.z]));
+}
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const f=s=>`<div class="f">${s}</div>`;
+const sec=(t,b,open)=>`<details class="card" ${open?'open':''}><summary>${t}</summary>${b}</details>`;
+function learnPage(){
+ main.innerHTML=`<div class="card stack"><h3>ห้องทดลอง 1: เลื่อนค่า pH</h3><div class="stage"><div id="lb"></div><div id="lt" style="flex:1;min-width:200px"></div></div><input type="range" id="ls" min="0" max="14" step="1" value="7" aria-label="ค่า pH"></div>
+ <div class="card stack"><h3>ห้องทดลอง 2: กรดแก่ vs กรดอ่อน</h3><div class="row"><button id="s1">กรดแก่ HCl</button><button id="s0">กรดอ่อน CH<sub>3</sub>COOH</button></div><div class="mols" id="mols"></div><p id="mt" class="muted"></p></div>`+
+ sec('1. ทฤษฎีกรด–เบส',table(['ทฤษฎี','กรด','เบส','ตัวอย่าง'],[['อาร์เรเนียส','แตกตัวในน้ำให้ H<sup>+</sup> (H<sub>3</sub>O<sup>+</sup>)','แตกตัวในน้ำให้ OH<sup>−</sup>','HCl, NaOH'],['บรอนสเตด–ลาวรี','ให้โปรตอน','รับโปรตอน','NH<sub>3</sub> + H<sub>2</sub>O'],['ลิวอิส','รับคู่อิเล็กตรอน','ให้คู่อิเล็กตรอน','BF<sub>3</sub> + NH<sub>3</sub>']])+`<p><b>คู่กรด–เบสคอนจูเกต</b> ต่างกันแค่ H<sup>+</sup> หนึ่งตัว เช่น CH<sub>3</sub>COOH / CH<sub>3</sub>COO<sup>−</sup> และ NH<sub>4</sub><sup>+</sup> / NH<sub>3</sub></p><p>กฎจำ: กรดยิ่งแก่ คู่เบสยิ่งอ่อน</p>`,true)+
+ sec('2. pH, pOH และการแตกตัวของน้ำ',f('H<sub>2</sub>O + H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup>')+f(`K<sub>w</sub> = [${H}][${OH}] = 1.0×10<sup>−14</sup>`)+f(`pH = −log[${H}] &emsp; pOH = −log[${OH}]`)+f('pH + pOH = 14')+`<p>ที่ 25°C: pH &lt; 7 เป็นกรด, = 7 เป็นกลาง, &gt; 7 เป็นเบส (อุณหภูมิอื่น K<sub>w</sub> เปลี่ยน จุดเป็นกลางจึงไม่ใช่ 7)</p><p><b>ตัวอย่าง</b> [${H}] = 2×10<sup>−3</sup> M จะได้ pH = 3 − log 2 = 2.70 และ pOH = 11.30</p><p>pH ต่างกัน 1 หน่วย ความเข้มข้น ${H} ต่างกัน 10 เท่า</p>`)+
+ sec('3. กรดแก่และเบสแก่',`<p>แตกตัวสมบูรณ์ในน้ำ</p>`+f(`[${H}] = M × จำนวน H ที่แตกตัว`)+f(`[${OH}] = M × จำนวน OH ที่แตกตัว`)+`<p>กรดแก่: HCl, HBr, HI, HNO<sub>3</sub>, HClO<sub>4</sub>, H<sub>2</sub>SO<sub>4</sub><br>เบสแก่: ไฮดรอกไซด์หมู่ 1 และ Ca(OH)<sub>2</sub>, Sr(OH)<sub>2</sub>, Ba(OH)<sub>2</sub></p><p><b>ตัวอย่าง</b> Ba(OH)<sub>2</sub> 0.005 M: [${OH}] = 0.010 M, pOH = 2, pH = 12</p><p><b>ระวัง</b> H<sub>2</sub>SO<sub>4</sub> แตกตัวสมบูรณ์เฉพาะ H<sup>+</sup> ตัวแรก การคูณ 2 เป็นการประมาณ</p>`)+
+ sec('4. กรดอ่อน เบสอ่อน และร้อยละการแตกตัว',`<p>แตกตัวบางส่วน เกิดสมดุล</p>`+f(`HA + H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + A<sup>−</sup> &emsp; K<sub>a</sub> = ${F(`[${H}][A<sup>−</sup>]`,'[HA]')}`)+f(`B + H<sub>2</sub>O ⇌ BH<sup>+</sup> + OH<sup>−</sup> &emsp; K<sub>b</sub> = ${F(`[BH<sup>+</sup>][${OH}]`,'[B]')}`)+f(`[${H}] ≈ √(K<sub>a</sub>×C) &emsp; [${OH}] ≈ √(K<sub>b</sub>×C)`)+`<p>C คือความเข้มข้นเริ่มต้น ใช้สูตรรากได้ดีเมื่อแตกตัวไม่เกินประมาณ 5%</p>`+f(`%α = ${F('ความเข้มข้นที่แตกตัว','ความเข้มข้นเริ่มต้น')} × 100`)+f('pK<sub>a</sub> = −log K<sub>a</sub> &emsp; pK<sub>b</sub> = −log K<sub>b</sub> &emsp; pK<sub>a</sub> + pK<sub>b</sub> = 14')+`<p>สูตรผลรวม 14 ใช้กับคู่กรด–เบสคอนจูเกตเดียวกันที่ 25°C</p><p><b>ตัวอย่าง</b> กรด 0.10 M, K<sub>a</sub> = 1.0×10<sup>−5</sup>: [${H}] = √10<sup>−6</sup> = 10<sup>−3</sup> M, pH = 3, %α = 1%</p><p>ยิ่งเจือจาง %α ยิ่งเพิ่ม</p>`)+
+ sec('5. สมบัติกรด–เบสของเกลือ',table(['เกลือเกิดจาก','สารละลาย','ตัวอย่าง'],[['กรดแก่ + เบสแก่','เป็นกลาง','NaCl, KNO<sub>3</sub>'],['กรดแก่ + เบสอ่อน','เป็นกรด','NH<sub>4</sub>Cl'],['กรดอ่อน + เบสแก่','เป็นเบส','CH<sub>3</sub>COONa'],['กรดอ่อน + เบสอ่อน','ขึ้นกับ K<sub>a</sub> เทียบ K<sub>b</sub>','CH<sub>3</sub>COONH<sub>4</sub> (≈ กลาง)']])+f('NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup>')+f('CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O ⇌ CH<sub>3</sub>COOH + OH<sup>−</sup>'))+
+ sec('6. ปฏิกิริยาสะเทินและการไทเทรต',f('กรด + เบส → เกลือ + น้ำ (คายความร้อน)')+`<p>การไทเทรตคือการหาความเข้มข้นด้วยสารมาตรฐานที่ทราบความเข้มข้นแน่นอน</p><ul><li><b>จุดสมมูล</b> กรดกับเบสพอดีกันตามสมการ</li><li><b>จุดยุติ</b> อินดิเคเตอร์เปลี่ยนสี ควรเลือกให้ใกล้จุดสมมูล</li></ul>`+table(['อินดิเคเตอร์','ช่วง pH','สีที่เปลี่ยน','เหมาะกับ'],[['เมทิลออเรนจ์','3.1–4.4','แดง → เหลือง','กรดแก่ + เบสอ่อน'],['โบรโมไทมอลบลู','6.0–7.6','เหลือง → น้ำเงิน','กรดแก่ + เบสแก่'],['ฟีนอล์ฟทาลีน','8.2–10.0','ไม่มีสี → ชมพู','กรดอ่อน + เบสแก่']])+f('M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub> (อัตราส่วน 1 : 1)')+f(`${F('M<sub>กรด</sub>V<sub>กรด</sub>','สัมประสิทธิ์กรด')} = ${F('M<sub>เบส</sub>V<sub>เบส</sub>','สัมประสิทธิ์เบส')}`))+
+ sec('7. สารละลายบัฟเฟอร์',`<p>ต้านการเปลี่ยน pH เมื่อเติมกรดหรือเบสเล็กน้อย ประกอบด้วยคู่กรด–เบสคอนจูเกต</p><ul><li>บัฟเฟอร์กรด: กรดอ่อน + เกลือของมัน เช่น CH<sub>3</sub>COOH + CH<sub>3</sub>COONa</li><li>บัฟเฟอร์เบส: เบสอ่อน + เกลือของมัน เช่น NH<sub>3</sub> + NH<sub>4</sub>Cl</li></ul>`+f(`pH = pK<sub>a</sub> + log ${F('[เบสคอนจูเกต]','[กรดอ่อน]')}`)+f(`pOH = pK<sub>b</sub> + log ${F('[กรดคอนจูเกต]','[เบสอ่อน]')}`)+`<p>เติมกรด: เบสคอนจูเกตรับ H<sup>+</sup> · เติมเบส: กรดอ่อนสะเทิน OH<sup>−</sup></p><p>บัฟเฟอร์ทำงานดีที่สุดเมื่ออัตราส่วนเป็น 1 (pH = pK<sub>a</sub>) และใช้ได้ดีในช่วง pK<sub>a</sub> ± 1</p>`)+
+ sec('8. การประยุกต์ใช้',table(['ด้าน','การใช้ความรู้กรด–เบส'],[['ร่างกาย','บัฟเฟอร์ H<sub>2</sub>CO<sub>3</sub>/HCO<sub>3</sub><sup>−</sup> รักษา pH เลือดประมาณ 7.35–7.45'],['ของใช้','สบู่ ผงซักฟอก น้ำยาทำความสะอาด'],['เกษตร','ดินเปรี้ยวใส่ปูนขาวหรือปูนมาร์ล'],['อุตสาหกรรม','อาหาร ยา และการวิเคราะห์ในห้องปฏิบัติการ']]));
+ const ls=$('#ls'),lab=()=>{const p=+ls.value;$('#lb').innerHTML=beaker(p);$('#lt').innerHTML=`<h3>pH = ${p} · ${p<7?'กรด':p>7?'เบส':'กลาง'}</h3><p>[${H}] = ${sci(10**-p)} M<br>[${OH}] = ${sci(10**(p-14))} M<br>pOH = ${14-p}</p><p class="muted">ใกล้เคียงกับ ${['กรดเข้มข้น','กรดในกระเพาะ','กรดในกระเพาะ','น้ำส้มสายชู','น้ำมะเขือเทศ','กาแฟดำ','นม','น้ำบริสุทธิ์','น้ำทะเล','น้ำผสมเบกกิงโซดา','น้ำสบู่','น้ำแอมโมเนีย','น้ำปูนใส','น้ำยาฟอกขาว','โซดาไฟเข้มข้น'][p]}</p>`};
+ ls.oninput=lab;lab();
+ const mol=s=>{const k=s?20:1;$('#mols').innerHTML=Array.from({length:20},(_,i)=>`<span class="${i<k?'ion':''}">${i<k?'H⁺ A⁻':'HA'}</span>`).join('');$('#mt').textContent=s?'กรดแก่แตกตัวครบทุกโมเลกุล จึงคิด [H₃O⁺] จากความเข้มข้นได้ทันที':'กรดอ่อนแตกตัวเพียงบางโมเลกุล (ภาพขยายให้เห็น ของจริงมักน้อยกว่า 5%) จึงต้องใช้ Ka'};
+ $('#s1').onclick=()=>mol(1);$('#s0').onclick=()=>mol(0);mol(1);
+}
+function formulaPage(){
+ main.innerHTML=`<div class="card stack"><h2>คัมภีร์สูตรก่อนสอบ</h2><h3>จำ 4 ข้อนี้ก่อน</h3>`+
+ [`pH = −log[${H}] &ensp; และ &ensp; pH + pOH = 14`,`[${H}] ≈ √(K<sub>a</sub>×C)`,`pH = pK<sub>a</sub> + log ${F('[เบส]','[กรด]')}`,'M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub> (1 : 1)'].map(f).join('')+`<h3>ทั้งหมด</h3>`+
+ table(['เรื่อง','สูตร'],[['น้ำ',`K<sub>w</sub> = [${H}][${OH}] = 10<sup>−14</sup>`],['pOH',`pOH = −log[${OH}]`],['กรดแก่ / เบสแก่','[ไอออน] = M × จำนวนที่แตกตัว'],['ค่าคงที่',`K<sub>a</sub> = [${H}][A<sup>−</sup>]/[HA]<br>K<sub>b</sub> = [BH<sup>+</sup>][${OH}]/[B]`],['เบสอ่อน',`[${OH}] ≈ √(K<sub>b</sub>×C)`],['คู่คอนจูเกต','K<sub>a</sub>×K<sub>b</sub> = K<sub>w</sub> , pK<sub>a</sub> + pK<sub>b</sub> = 14'],['บัฟเฟอร์เบส','pOH = pK<sub>b</sub> + log([กรดคอนจูเกต]/[เบส])'],['ไทเทรตทั่วไป','M<sub>1</sub>V<sub>1</sub>/a = M<sub>2</sub>V<sub>2</sub>/b'],['ร้อยละการแตกตัว','%α = แตกตัว/เริ่มต้น × 100']])+`<p class="muted">ค่า log ที่ใช้บ่อย: log 2 = 0.30, log 3 = 0.48, log 5 = 0.70, log 7 = 0.85</p></div>`;
+}
+function examPage(){
+ main.innerHTML=`<div class="card stack"><h2>โหมดสอบ</h2><p>12 ข้อ สุ่มตัวเลขใหม่ทุกครั้ง ไม่มีคำใบ้และไม่เฉลยระหว่างทำ จบแล้วสรุปว่าอ่อนเรื่องไหน พร้อมเฉลยทุกข้อ</p><div class="row"><button class="pri" id="go">เริ่มสอบ</button></div></div>`;
+ $('#go').onclick=()=>{
+  const tag=(t,q)=>({...q,topic:t});
+  const qs=shuffle([tag('ทฤษฎี',rnd(theory())),tag('pH และ Kw',phQ()),tag('pH และ Kw',phQ()),tag('กรดแก่ เบสแก่',strongQ()),tag('กรดแก่ เบสแก่',strongQ()),tag('กรดอ่อน เบสอ่อน',weakQ(1)),tag('กรดอ่อน เบสอ่อน',weakQ()),tag('เกลือ',rnd(saltQ())),tag('บัฟเฟอร์',bufQ()),tag('บัฟเฟอร์',bufQ()),tag('ไทเทรต',titQ()),tag('ไทเทรต',titQ())]);
+  run('โหมดสอบ',qs,{noHint:true,back:'exam',done:(s,t,h,log)=>{
+   const by={};log.forEach(([k,ok])=>{by[k]=by[k]||[0,0];by[k][1]++;if(ok)by[k][0]++});
+   main.innerHTML=`<div class="card stack"><h2>ได้ ${s}/${t} คะแนน</h2>${table(['หัวข้อ','ถูก','คำแนะนำ'],Object.entries(by).map(([k,[a,b]])=>[k,`${a}/${b}`,a===b?'แม่นแล้ว':'ควรทบทวน']))}<button class="pri" id="r">สอบใหม่</button></div>`+
+   sec('เฉลยทุกข้อ',qs.map((q,i)=>`<div class="hint" style="margin-bottom:14px"><b class="${log[i][1]?'good':'bad'}">ข้อ ${i+1} ${log[i][1]?'ถูก':'ผิด'}</b><br>${q.q}<br>${q.right?`คำตอบ: ${q.right}<br>`:''}${q.hints.filter(Boolean).join('<br>')}</div>`).join(''));
+   $('#r').onclick=()=>go('exam');
+  }});
+ };
+}
+const PAGES={map:['ภารกิจ',mapPage],learn:['บทเรียน',learnPage],formula:['คัมภีร์สูตร',formulaPage],exam:['โหมดสอบ',examPage]};
+function go(p){
+ clearInterval(timer);if(!PAGES[p])p='map';
+ $('#nav').innerHTML=Object.entries(PAGES).map(([k,[n]])=>`<button data-p="${k}" aria-current="${k===p}">${n}</button>`).join('');
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{try{history.replaceState(null,'','#'+b.dataset.p)}catch(e){}go(b.dataset.p)});
+ PAGES[p][1]();
+}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));
+</script>
+
+</body></html>

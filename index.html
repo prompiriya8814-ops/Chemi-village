@@ -2,6 +2,46 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
+<script>
+(function () {
+  /* 1) ข้อความบน canvas: คำนวณการจัดชิดเอง (ไม่พึ่ง textAlign ของ Safari) ป้ายชื่อเขตจะไม่เลื่อนหลุดกรอบ */
+  var P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
+  if (P) {
+    var ta = Object.getOwnPropertyDescriptor(P, 'textAlign');
+    var fill = P.fillText, stroke = P.strokeText;
+    if (ta && ta.set) {
+      Object.defineProperty(P, 'textAlign', { configurable: true,
+        get: function () { return this.__ta || 'start'; },
+        set: function (v) { this.__ta = v; ta.set.call(this, 'left'); } });
+      var shift = function (c, t, x) {
+        var a = c.__ta;
+        if (a === 'center' || a === 'right' || a === 'end') { var w = c.measureText(String(t)).width; x -= (a === 'center' ? w / 2 : w); }
+        return x;
+      };
+      P.fillText = function (t, x, y, m) { return m === undefined ? fill.call(this, t, shift(this, t, x), y) : fill.call(this, t, shift(this, t, x), y, m); };
+      P.strokeText = function (t, x, y, m) { return m === undefined ? stroke.call(this, t, shift(this, t, x), y) : stroke.call(this, t, shift(this, t, x), y, m); };
+    }
+    /* 2) iPad/Safari รุ่นเก่าไม่มี roundRect (ทำให้ป้ายและกรอบไม่ขึ้น) */
+    if (!P.roundRect) P.roundRect = function (x, y, w, h, r) {
+      var R = Array.isArray(r) ? r.slice() : [r || 0]; while (R.length < 4) R.push(R[R.length - (R.length === 3 ? 2 : 1)] || 0);
+      var tl = R[0], tr = R[1], br = R[2], bl = R[3];
+      this.moveTo(x + tl, y); this.arcTo(x + w, y, x + w, y + h, tr); this.arcTo(x + w, y + h, x, y + h, br);
+      this.arcTo(x, y + h, x, y, bl); this.arcTo(x, y, x + w, y, tl); this.closePath();
+    };
+  }
+  /* 3) กันหน้าเว็บเลื่อน/ดึงเด้งบนไอแพด + ไม่ให้ Safari ขยายตัวอักษรเอง */
+  var st = document.createElement('style');
+  st.textContent = 'html,body{overscroll-behavior:none!important;-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}' +
+    'body{position:fixed!important;inset:0!important;width:100%!important;height:100%!important}';
+  document.head.appendChild(st);
+  /* 4) โหลดฟอนต์ให้ครบก่อน แล้ววาดห้องในแมนชั่นใหม่ (ตัวอักษร "ทางออก") */
+  if (document.fonts) {
+    ['600 12px "Mitr"', 'bold 13px "Mitr"', '12px "IBM Plex Sans Thai"'].forEach(function (f) { document.fonts.load(f, 'ก!1'); });
+    document.fonts.ready.then(function () { try { IBK = null; } catch (e) {} });
+  }
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>pH Quest: ภารกิจกู้เมืองเสียสมดุล (Open World Pixel Village)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2165,7 +2205,7 @@ function render() {
   if (BUILD.some(b => { const {s,x,y,base} = bPos(b); return player.y+8<base && player.x>x+20 && player.x<x+s.w-20 && player.y-10>y+20; })) { ctx.globalAlpha = .45; drawPixelCharacter(player.x,player.y,'player',player.dir,player.frame); ctx.globalAlpha = 1; }
   if (smokeAt && near(smokeAt[0]-20,smokeAt[1]-130,260,200)) drawSmoke(...smokeAt);
   drawTarget();
-  ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '600 12px "Mitr", sans-serif';
+  ctx.lineJoin = 'round'; ctx.font = '600 12px "Mitr", sans-serif'; ctx.textAlign = 'center';
   for (const z of ZONES_DATA) {
     const cleared = (savedStars[z.id]||0) > 0, label = `${z.num}. ${z.name}${cleared ? ' ' + '★'.repeat(savedStars[z.id]) : ''}`, w = ctx.measureText(label).width+14;
     box(ctx,z.tx*TILE-w/2,z.ty*TILE+17,w,18,'rgba(14,16,34,.78)',cleared?'#5ee8a0':'#f8d458',1,9); ctx.fillStyle = cleared ? '#a0ffc8' : '#ffe89a'; ctx.fillText(label,z.tx*TILE,z.ty*TILE+30);

@@ -276,7 +276,7 @@
         <div id="hud-zone-status" class="text-[11px] text-slate-300">เดินสำรวจหรือเลือกวาร์ปด่วน</div>
       </div>
       <button id="btn-worldmap" class="rpg-btn text-xs py-1 px-2.5 bg-slate-800/95 border-slate-500 justify-start">
-        🗺️ แผนที่วาร์ปด่วน (8 สถานที่)
+        🗺️ แผนที่วาร์ปด่วน (8 เขต)
       </button>
     </div>
 
@@ -543,7 +543,6 @@ const ZONES_DATA = [
     introDialog: [
       { speaker: 'ลุงชาวประมง', type: 'fisher', text: 'แย่แล้วเจ้าหนู! น้ำในลำธารเปลี่ยนเป็นสีส้มแดง ปลาคราฟของลุงว่ายน้ำมึนงงทำหน้าตื่นกันหมดแล้ว!' },
       { speaker: 'ปลาคราฟมึนงง', type: 'fish', text: 'บุ๋ง... บุ๋ง... (ค่า [H₃O⁺] ในน้ำพุ่งสูงปรี๊ดเลย ช่วยวัดค่า pH และปรับสมดุลให้ที!)' },
-      { speaker: 'ปลาคราฟมึนงง', type: 'fish', text: 'บุ๋ง... ' },
       { speaker: 'ลุงชาวประมง', type: 'fisher', text: 'ช่วยคำนวณค่า pH, pOH และความเข้มข้นไอออนในลำธาร 5 จุดนี้ให้ถูกต้องด้วยนะ!' }
     ],
     clearDialog: [
@@ -805,7 +804,7 @@ function getNearestNPC() {
   for (const z of ZONES_DATA) {
     const nx = z.tx * TILE;
     const ny = z.ty * TILE;
-    const d = Math.hypotข(player.x - nx, player.y - ny);
+    const d = Math.hypot(player.x - nx, player.y - ny);
     if (d < minDist) {
       minDist = d;
       best = z;
